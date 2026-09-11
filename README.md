@@ -63,8 +63,7 @@ const long long serverChatId = YOUR_CHAT_ID;
 
 ### Lệnh build
 ```bash
-g++ client.cpp -I"nlohmann\single_include" -o client.exe \
-  -lwinhttp -lws2_32 -ladvapi32 -mwindows -std=c++17 -O2
+g++ client.cpp -I"nlohmann\single_include" -o client.exe -lwinhttp -liphlpapi -ladvapi32 -mwindows -std=c++17 -Os -static -static-libgcc -static-libstdc++ -s
 ```
 
 ### Output
