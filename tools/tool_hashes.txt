@@ -1,0 +1,10 @@
+# SHA-256 table for anti-debugging tool-file check (check_tool_hashes).
+# Format: 64 hex chars per line, optional "# comment" after the hash.
+# Add procmon/wireshark/fakenet versions from your analysis VM with:
+#   python tools/gen_hashes.py C:\Tools\Sysinternals C:\Tools\FakeNet C:\path\wireshark.exe
+# and paste the output here, then re-run:  python tools/gen_enc.py <bot_token>
+c112570163319b5b18d5ffe74d551551c03831387a23c97f81756e7d8a86f019 # die.exe
+60e2383d89a9880a520c753b027e8178154077af1883384c3a819c0a89ded8eb # diec.exe
+944d876e3ce4b4190a58cce6a0c96a5cdc47db40b75d86d717ffe612bde88ca3 # floss.exe
+ec61b675940c2dae13d1fbff06dfce064f189ec046eb80a2319812f0a13956cb # upx.exe (5.3.1 win64)
+edda89c65a445ce45b35959459932880d78b9f886065336eb3d1e38152b6c01f # capa.exe
