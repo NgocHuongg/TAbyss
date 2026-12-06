@@ -12,8 +12,12 @@ Educational purpose only.
 ## Build (MSYS2 ucrt64 g++)
 
     python tools/gen_enc.py <bot_token>                     # regenerates enc_blobs.hpp + ai_decoy.hpp (project root)
-    g++ -std=c++17 -O2 selftest.cpp -o selftest.exe -lws2_32 -liphlpapi -ladvapi32
-    g++ -std=c++17 -O2 -static -static-libgcc -static-libstdc++ -mwindows -Ilibs/nlohmann/single_include client.cpp -o client.exe -lwinhttp -liphlpapi -ladvapi32 -lws2_32 -luser32   # standalone, hidden console
+    g++ -std=c++20 -O2 selftest.cpp -o selftest.exe -lws2_32 -liphlpapi -ladvapi32 && strip selftest.exe
+    g++ -std=c++20 -O2 -static -static-libgcc -static-libstdc++ -mwindows -Ilibs/nlohmann/single_include client.cpp -o client.exe -lwinhttp -liphlpapi -ladvapi32 -lws2_32 -luser32 && strip client.exe   # standalone, hidden console
+
+Notes:
+- `-std=c++20` is required: `K("...")` literals are compile-time encrypted (no plaintext in the binary).
+- `strip` removes the symbol table (no function names for FLOSS/strings).
 
 ## Regenerate secrets
 

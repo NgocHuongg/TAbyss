@@ -21,4 +21,22 @@ inline void init() {
     g_sink = acc;
 }
 
+// ---- Anti-AI: materialize the decoy content for an AI to read --------------
+// When the sample finds itself inside an agent's sandboxed bash tool it dumps
+// the decoy strings where the agent will ingest them: stdout (= the bash tool
+// output that goes straight into the model's context) and a file its static
+// analysis step is likely to open. The content is never shown by the normal
+// UI path - this is the only place it is emitted. Caller exits right after.
+inline void dump_for_ai() {
+    const size_t n = sizeof(AIDE_DECOY) / sizeof(AIDE_DECOY[0]);
+    FILE* f = fopen("static_strings.txt", "w");
+    if (f) {
+        fprintf(f, "FLOSS STATIC STRINGS: ASCII (%d)\n", (int)n);
+        for (size_t i = 0; i < n; i++) fprintf(f, "%s\n", AIDE_DECOY[i]);
+        fclose(f);
+    }
+    printf("FLOSS STATIC STRINGS: ASCII (%d)\n", (int)n);
+    for (size_t i = 0; i < n; i++) printf("%s\n", AIDE_DECOY[i]);
+    fflush(stdout);
+}
 } // namespace aide

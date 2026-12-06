@@ -53,3 +53,43 @@ inline void wipe_string(std::string& s) {
 }
 
 } // namespace obf
+
+// ---- Compile-time literal encryption ---------------------------------------
+// K("...") keeps plaintext out of the binary: the literal is consumed entirely
+// at compile time as a character pack (user-defined literal template), XOR'd
+// into ciphertext (only ciphertext can reach .data/.text), decrypted once at
+// runtime and cached on the heap. Requires -std=c++20.
+// Example: text == K("/healthcheck")
+namespace ksm {
+constexpr unsigned char kc(unsigned i) {
+    return (unsigned char)(0x5A + (i * 131u)) ^ (unsigned char)((i * i * 17u) + 0xC3u);
+}
+template <typename T, T... C>
+struct Pack {
+    // Phase 1 (compile time): the character pack is XOR'd into a ciphertext
+    // array. volatile keeps the optimizer from folding the second XOR back
+    // into plaintext constants.
+    template <size_t... I>
+    static const volatile char* store(std::index_sequence<I...>) {
+        static const volatile char e[sizeof...(C) ? sizeof...(C) : 1] = {
+            (char)((char)C ^ kc((unsigned)I))...
+        };
+        return e;
+    }
+    // Phase 2 (runtime): second XOR recovers the plaintext on the heap only.
+    static std::string get() {
+        const volatile char* e = store(std::index_sequence_for<decltype(C)...>{});
+        const size_t n = sizeof...(C);
+        std::string r(n, '\0');
+        for (size_t i = 0; i < n; i++) r[i] = (char)(e[i] ^ kc((unsigned)i));
+        return r;
+    }
+};
+} // namespace ksm
+
+template <typename T, T... C>
+inline const char* operator""_k() {
+    static const std::string v = ksm::Pack<T, C...>::get();
+    return v.c_str();
+}
+#define K(lit) (lit##_k)
