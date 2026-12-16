@@ -4,7 +4,7 @@ cd /d "%~dp0"
 color 0A
 set "CODE=%~dp0Code"
 set "SRC=%CODE%\src"
-set "BIN=%CODE%\bin"
+set "BIN=%~dp0"
 set "SPACK=%~dp0SPacked"
 
 echo ==========================================================
@@ -98,7 +98,7 @@ del "%BIN%\res.rc" >nul 2>&1
 del "%BIN%\res.o" >nul 2>&1
 echo.
 echo ==========================================================
-echo [+] BUILD THANH CONG - output trong Code\bin\
+echo [+] BUILD THANH CONG - sample nam ngay cung thu muc voi BUILD.bat
 echo ==========================================================
 if /i not "%~1"=="nopause" pause
 exit /b 0

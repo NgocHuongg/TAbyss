@@ -2,7 +2,6 @@
 setlocal
 cd /d "%~dp0"
 
-rem === require admin ===
 net session >nul 2>&1
 if %ERRORLEVEL% NEQ 0 (
     echo [!] Script nay can quyen Administrator.

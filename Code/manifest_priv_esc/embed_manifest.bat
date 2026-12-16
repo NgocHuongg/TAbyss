@@ -2,7 +2,6 @@
 setlocal EnableDelayedExpansion
 cd /d "%~dp0"
 
-rem === tim mt.exe (Microsoft Manifest Tool, thuoc Windows SDK) ===
 set "MT=%ProgramFiles(x86)%\Windows Kits\10\bin\10.0.26100.0\x64\mt.exe"
 if not exist "!MT!" (
     for /f "delims=" %%i in ('dir /b /s "%ProgramFiles(x86)%\Windows Kits\10\bin\*\x64\mt.exe" 2^>nul') do set "MT=%%i"
