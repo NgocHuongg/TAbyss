@@ -2,18 +2,12 @@ import hashlib
 import os
 import sys
 
-# Collects SHA-256 hashes of analysis-tool executables for tool_hashes.txt.
-# Run it against the tool folders on your FlareVM / analysis machine:
-#   python tools/gen_hashes.py C:\Tools\Sysinternals C:\Tools\FakeNet C:\path\wireshark.exe
-# Output lines are already in tools/tool_hashes.txt format (paste + re-run tools/gen_enc.py).
-
 def sha256(path: str) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
-
 
 def main() -> None:
     if len(sys.argv) < 2:
@@ -33,7 +27,6 @@ def main() -> None:
             continue
         for path in files:
             print(f"{sha256(path)} # {os.path.basename(path)}")
-
 
 if __name__ == "__main__":
     main()

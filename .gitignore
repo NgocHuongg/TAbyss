@@ -1,0 +1,4 @@
+__pycache__/
+*.o
+*.obj
+Code/bin/res.*

@@ -1,11 +1,3 @@
-// Self-test harness for the anti-analysis framework. Prints real measured
-// results of every check and of the verdict channel. Build:
-//   g++ -std=c++17 -O2 selftest.cpp -o selftest.exe -lws2_32 -liphlpapi -ladvapi32
-// Usage:
-//   selftest.exe                full run (includes the real 10-15 s LCG delay)
-//   selftest.exe --nodelay      same, skip the delay (iteration)
-//   selftest.exe --hashdemo <file>   sha256 a file and compare vs embedded table
-
 #include "anti_env.hpp"
 #include "anti_ai.hpp"
 

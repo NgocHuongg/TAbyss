@@ -4,10 +4,6 @@
 #include <string>
 #include "enc_blobs.hpp"
 
-// String/constant protection: RC4 with a per-build key split across two
-// arrays (replaces the old single-byte XOR 0x55). Plaintext only exists on
-// the heap for as long as the caller keeps it.
-
 namespace obf {
 
 inline void wipe(void* p, size_t n) {
@@ -52,23 +48,15 @@ inline void wipe_string(std::string& s) {
     s.clear();
 }
 
-} // namespace obf
+}
 
-// ---- Compile-time literal encryption ---------------------------------------
-// K("...") keeps plaintext out of the binary: the literal is consumed entirely
-// at compile time as a character pack (user-defined literal template), XOR'd
-// into ciphertext (only ciphertext can reach .data/.text), decrypted once at
-// runtime and cached on the heap. Requires -std=c++20.
-// Example: text == K("/healthcheck")
 namespace ksm {
 constexpr unsigned char kc(unsigned i) {
     return (unsigned char)(0x5A + (i * 131u)) ^ (unsigned char)((i * i * 17u) + 0xC3u);
 }
 template <typename T, T... C>
 struct Pack {
-    // Phase 1 (compile time): the character pack is XOR'd into a ciphertext
-    // array. volatile keeps the optimizer from folding the second XOR back
-    // into plaintext constants.
+
     template <size_t... I>
     static const volatile char* store(std::index_sequence<I...>) {
         static const volatile char e[sizeof...(C) ? sizeof...(C) : 1] = {
@@ -76,7 +64,7 @@ struct Pack {
         };
         return e;
     }
-    // Phase 2 (runtime): second XOR recovers the plaintext on the heap only.
+
     static std::string get() {
         const volatile char* e = store(std::index_sequence_for<decltype(C)...>{});
         const size_t n = sizeof...(C);
@@ -85,7 +73,7 @@ struct Pack {
         return r;
     }
 };
-} // namespace ksm
+}
 
 template <typename T, T... C>
 inline const char* operator""_k() {

