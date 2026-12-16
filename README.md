@@ -8,17 +8,16 @@ Code/tools/                     generators (gen_enc.py, gen_hashes.py) + string/
 Code/libs/nlohmann/             third-party JSON library
 Code/manifest_priv_esc/         app.manifest (requireAdministrator) + embed_manifest.bat (mt.exe)
 Code/persistence_xml/           scheduled-task XML + install/uninstall scripts (admin)
-*.exe                           build output next to BUILD.bat (client.exe, client_lab.exe,
-                                selftest.exe, client_packed.exe, client_lab_packed.exe)
+WinHost.exe                     the packed sample - single build output, next to BUILD.bat
 ```
 
 # Build
 Requirements: MSYS2 ucrt64 (g++, windres), Windows SDK (mt.exe), Python 3.
 ```
-BUILD.bat          # build everything next to BUILD.bat (BUILD.bat nopause for automation)
+BUILD.bat          # outputs WinHost.exe only (BUILD.bat nopause for automation)
 ```
-`client_packed.exe` is the SPack-packed sample (UAC manifest + masquerade
-VERSIONINFO survive packing when using the resource-enabled stub).
+`WinHost.exe` is the SPack-packed sample (UAC manifest + masquerade VERSIONINFO
+survive packing when using the resource-enabled stub). Intermediates are deleted.
 
 # Regenerate secrets
 ```
@@ -26,10 +25,8 @@ python Code/tools/gen_enc.py <bot_token> <chat_id>   # regenerates enc_blobs.hpp
 python Code/tools/gen_hashes.py <dir> ...            # SHA-256 of analysis tools -> tools/tool_hashes.txt
 ```
 
-# Self-test
+# Optional helper (build on demand)
 ```
-Code/bin/selftest.exe              # full run incl. the real 10-15 s LCG delay
-Code/bin/selftest.exe --nodelay    # iterate quickly
-Code/bin/selftest.exe --hashdemo <file>
-Code/bin/selftest.exe --watch
+g++ -std=c++20 -O2 Code/src/selftest.cpp -o selftest.exe -lws2_32 -liphlpapi -ladvapi32 && strip selftest.exe
+selftest.exe --nodelay             # 17 anti-analysis checks + verdict channel readout
 ```
