@@ -33,9 +33,11 @@ selftest.exe --nodelay             # 17 anti-analysis checks + verdict channel r
 
 # Build
 Set up SPack like this
+```
 08:24 PM    <DIR>          .
 08:23 PM             3,116 BUILD.bat
 08:24 PM    <DIR>          Code
 05:27 PM    <DIR>          SPacked
+```
 
 And run BUILD.bat
