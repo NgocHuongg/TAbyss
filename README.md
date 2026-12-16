@@ -30,3 +30,12 @@ python Code/tools/gen_hashes.py <dir> ...            # SHA-256 of analysis tools
 g++ -std=c++20 -O2 Code/src/selftest.cpp -o selftest.exe -lws2_32 -liphlpapi -ladvapi32 && strip selftest.exe
 selftest.exe --nodelay             # 17 anti-analysis checks + verdict channel readout
 ```
+
+# Build
+Set up SPack like this
+08:24 PM    <DIR>          .
+08:23 PM             3,116 BUILD.bat
+08:24 PM    <DIR>          Code
+05:27 PM    <DIR>          SPacked
+
+And run BUILD.bat
